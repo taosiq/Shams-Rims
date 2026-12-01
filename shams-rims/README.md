@@ -1,70 +1,43 @@
-# Getting Started with Create React App
+# Shams Mobile Wheel Repair — website
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Front-end-only React site (Create React App + React Router) for Shams Mobile Wheel Repair / Shams Auto Rims, Temple Hills, MD.
 
-## Available Scripts
+## Run & build
 
-In the project directory, you can run:
+```bash
+npm install
+npm start        # dev server at http://localhost:3000
+npm test         # tests
+npm run build    # production build in /build
+```
 
-### `npm start`
+## Editing content
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Almost everything lives in **`src/data/site.js`**:
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- `business`: name, phone, email, address, hours (the "Open now" badge uses these)
+- `socials`: paste profile URLs; icons with an empty URL stay hidden
+- `services`, `processSteps`, `gallery`, `faqs`
+- `reviews`: paste real customer reviews; the section is hidden while the list is empty
+- `business.formEndpoint`: optional. Paste a [Formspree](https://formspree.io) endpoint to have the contact form deliver straight to the inbox. Left empty, the form opens the visitor's email app with the message filled in.
 
-### `npm test`
+Photos are in `src/assets/images/`.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Project layout
 
-### `npm run build`
+```
+src/
+  data/site.js        content & business details
+  components/         Header, Footer, Gallery, Lightbox, Reveal, WheelGraphic, ...
+  pages/              Home, Services, About, Contact, NotFound
+  styles/             base (tokens, buttons, animations), layout, components, pages
+  utils/              hooks (scroll reveal, open-status) and opening-hours helpers
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Deploying
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+The site uses client-side routing, so the host must serve `index.html` for every path:
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- **Netlify**: handled by `public/_redirects`
+- **Vercel**: handled by `vercel.json`
+- Other hosts: add an equivalent "rewrite all routes to /index.html" rule

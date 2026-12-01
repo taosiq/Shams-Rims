@@ -1,190 +1,157 @@
-import React from 'react';
-import caliperPaintingImg from '../caliper paint 1.jpg';
-import customColorImg from '../custom-color-pic-1.jpg';
-import mobileRepairImg from '../newrims1.jpg';
-import oxidizedWheelImg from '../OXIDIZED-WHEEL-1.jpg';
-import '../styles/Services.css';
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import CtaBand from "../components/CtaBand";
+import Faq from "../components/Faq";
+import PageHero from "../components/PageHero";
+import Reveal from "../components/Reveal";
+import SectionHead from "../components/SectionHead";
+import { business, faqs, images, processSteps, services } from "../data/site";
+import { useDocumentTitle } from "../utils/hooks";
 
-function Services() {
-  const services = [
-    {
-      id: 1,
-      title: "Mobile Repair",
-      description: "Our mobile repair service brings our expertise directly to you. Whether you need a quick fix or a complete rim restoration, our fully equipped mobile unit can handle it all without you having to leave your location.",
-      features: [
-        "On-site rim repair and restoration",
-        "Curb damage repair",
-        "Scratch and scuff removal",
-        "Convenient scheduling",
-        "No need to remove wheels from vehicle"
-      ],
-      icon: "fa-tools",
-      image: mobileRepairImg
-    },
-    {
-      id: 2,
-      title: "Oxidized Wheels Refinishing",
-      description: "Restore your oxidized and corroded wheels to their original shine with our specialized refinishing service. We use industry-leading techniques and materials to bring new life to tired, oxidized wheels.",
-      features: [
-        "Complete surface restoration",
-        "Corrosion treatment",
-        "Multi-stage polishing process",
-        "Protective clear coat application",
-        "Long-lasting finish"
-      ],
-      icon: "fa-spray-can",
-      image: oxidizedWheelImg
-    },
-    {
-      id: 3,
-      title: "Custom Color",
-      description: "Make your vehicle stand out with our custom color service. Choose from a wide range of colors and finishes to personalize your rims and create a unique look that reflects your style.",
-      features: [
-        "Unlimited color options",
-        "Matte, gloss, or satin finishes",
-        "Metallic and pearl effects",
-        "Custom color matching",
-        "Two-tone and accent designs"
-      ],
-      icon: "fa-palette",
-      image: customColorImg
-    },
-    {
-      id: 4,
-      title: "Caliper Painting",
-      description: "Enhance your vehicle's appearance with professionally painted calipers. This small change can dramatically improve the overall look of your wheels and add a sporty, premium touch to your car.",
-      features: [
-        "High-temperature resistant paint",
-        "Multiple color options",
-        "Logo application available",
-        "Complete cleaning and prep",
-        "Quick turnaround time"
-      ],
-      icon: "fa-car",
-      image: caliperPaintingImg
-    }
-  ];
+// Vertical timeline whose red line fills as you scroll through it.
+function ProcessTimeline() {
+  const ref = useRef(null);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const el = ref.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const p = (window.innerHeight * 0.6 - r.top) / r.height;
+      setProgress(Math.max(0, Math.min(1, p)));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
 
   return (
-    <div className="services-page">
-      {/* Services Header */}
-      <div className="services-header">
-        <div className="container">
-          <h1>Our Services</h1>
-          <p>Specializing in painting and repair of rims and calipers</p>
-        </div>
-      </div>
-
-      {/* Services Content */}
-      <div className="services-content">
-        <div className="container">
-          <div className="services-intro">
-            <h2>Professional Rim & Caliper Services</h2>
-            <p>
-              At Shams Rims, we provide comprehensive rim and caliper repair, refinishing, and customization services. 
-              Our team of experienced technicians uses the latest technology and premium materials to deliver exceptional results.
-              From mobile repairs to custom colors, we have the expertise to transform your wheels.
-            </p>
+    <div className="timeline" ref={ref} style={{ "--progress": progress }}>
+      <span className="timeline-track" aria-hidden="true">
+        <span className="timeline-fill" />
+      </span>
+      <ol className="timeline-list">
+      {processSteps.map((step, i) => (
+        <Reveal
+          as="li"
+          key={step.title}
+          variant={i % 2 ? "left" : "right"}
+          className={`timeline-step${progress >= (i + 0.35) / processSteps.length ? " is-active" : ""}`}
+        >
+          <span className="timeline-dot">{String(i + 1).padStart(2, "0")}</span>
+          <div className="timeline-card">
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
           </div>
-
-          {/* Services List */}
-          <div className="services-list">
-            {services.map(service => (
-              <div className="service-item" key={service.id}>
-                <div className="service-icon">
-                  <i className={`fas ${service.icon}`}></i>
-                </div>
-                <div className="service-details">
-                  <h3>{service.title}</h3>
-                  <p>{service.description}</p>
-                  <div className="service-features">
-                    <h4>What we offer:</h4>
-                    <ul>
-                      {service.features.map((feature, index) => (
-                        <li key={index}>
-                          <i className="fas fa-check"></i>
-                          {feature}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-                <div className="service-image">
-                  <img src={service.image} alt={service.title} className="service-img" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Process Section */}
-      <div className="process-section">
-        <div className="container">
-          <h2>Our Process</h2>
-          <p className="process-intro">Our professional rim and caliper services follow a thorough process to ensure the best results:</p>
-          
-          <div className="process-steps">
-            <div className="step">
-              <div className="step-number">1</div>
-              <div className="step-content">
-                <h3>Inspection & Consultation</h3>
-                <p>We thoroughly inspect your rims or calipers and discuss your needs and preferences.</p>
-              </div>
-            </div>
-            
-            <div className="step">
-              <div className="step-number">2</div>
-              <div className="step-content">
-                <h3>Preparation</h3>
-                <p>We clean, strip, and prepare the surface to ensure optimal adhesion and finish.</p>
-              </div>
-            </div>
-            
-            <div className="step">
-              <div className="step-number">3</div>
-              <div className="step-content">
-                <h3>Repair & Refinishing</h3>
-                <p>We repair any damage and apply base coats, custom colors, or finishes as needed.</p>
-              </div>
-            </div>
-            
-            <div className="step">
-              <div className="step-number">4</div>
-              <div className="step-content">
-                <h3>Quality Control</h3>
-                <p>We inspect the finished product to ensure it meets our high standards.</p>
-              </div>
-            </div>
-            
-            <div className="step">
-              <div className="step-number">5</div>
-              <div className="step-content">
-                <h3>Final Delivery</h3>
-                <p>We deliver your beautifully restored rims or calipers, ready to enhance your vehicle.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* CTA Section */}
-      <div className="services-cta">
-        <div className="container">
-          <h2>Ready to Transform Your Wheels?</h2>
-          <p>Contact us today to schedule a service or get a free quote!</p>
-          <div className="cta-buttons">
-            <a href="tel:5713070308" className="cta-button">
-              <i className="fas fa-phone-alt"></i> Call: (571) 307-0308
-            </a>
-            <a href="/contact" className="cta-button secondary">
-              <i className="fas fa-envelope"></i> Contact Us
-            </a>
-          </div>
-        </div>
-      </div>
+        </Reveal>
+      ))}
+      </ol>
     </div>
   );
 }
 
-export default Services; 
+export default function Services() {
+  useDocumentTitle("Services");
+
+  return (
+    <>
+      <PageHero
+        crumb="Services"
+        title="Our"
+        accent="services."
+        text="Repair, refinishing and custom paint for rims and calipers — done at your location or in our Temple Hills shop."
+        image={images.refinishedPair}
+        bgWord="SERVICES"
+      />
+
+      <section className="section services-section">
+        <div className="container">
+          <Reveal className="service-tabs" aria-label="Jump to a service">
+            {services.map((s) => (
+              <a key={s.slug} href={`#${s.slug}`} className="service-tab">
+                <i className={`fa-solid ${s.icon}`} aria-hidden="true"></i>
+                {s.title}
+              </a>
+            ))}
+          </Reveal>
+
+          {services.map((s, i) => (
+            <article id={s.slug} key={s.slug} className={`service-row${i % 2 ? " service-row--flip" : ""}`}>
+              <Reveal variant="wipe" className="service-media">
+                <img src={s.image} alt={s.imageAlt} loading="lazy" />
+                <span className="service-media-num" aria-hidden="true">
+                  {s.number}
+                </span>
+              </Reveal>
+
+              <div className="service-body">
+                <Reveal>
+                  <span className="service-icon">
+                    <i className={`fa-solid ${s.icon}`} aria-hidden="true"></i>
+                  </span>
+                  <span className="eyebrow">Service {s.number}</span>
+                  <h2 className="service-title">{s.title}</h2>
+                  <p className="service-desc">{s.description}</p>
+                </Reveal>
+                <ul className="check-list">
+                  {s.features.map((f, j) => (
+                    <Reveal as="li" variant="left" delay={j * 80} key={f}>
+                      <i className="fa-solid fa-check" aria-hidden="true"></i>
+                      {f}
+                    </Reveal>
+                  ))}
+                </ul>
+                <Reveal delay={200} className="service-actions">
+                  <Link to={`/contact?service=${s.slug}`} className="btn btn-primary">
+                    Book this service <i className="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                  </Link>
+                  <a href={business.phoneHref} className="btn btn-ghost">
+                    <i className="fa-solid fa-phone" aria-hidden="true"></i> Call
+                  </a>
+                </Reveal>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="section section--alt process-section">
+        <div className="container">
+          <SectionHead
+            eyebrow="How it works"
+            title="Our five-step"
+            accent="process."
+            text="Every job follows the same careful routine, whether it's one scuffed rim or a full set in a new color."
+            align="center"
+          />
+          <ProcessTimeline />
+        </div>
+      </section>
+
+      <section className="section faq-section">
+        <div className="container faq-grid">
+          <SectionHead
+            eyebrow="FAQ"
+            title="Good"
+            accent="questions."
+            text="Still wondering about something? Call or text — we're happy to help."
+          />
+          <Faq items={faqs} />
+        </div>
+      </section>
+
+      <CtaBand title="Ready to transform" accent="your wheels?" />
+    </>
+  );
+}

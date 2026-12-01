@@ -1,234 +1,303 @@
-import React, { useState } from 'react';
-import '../styles/Contact.css';
+import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import PageHero from "../components/PageHero";
+import Reveal from "../components/Reveal";
+import SocialLinks from "../components/SocialLinks";
+import { business, images, services } from "../data/site";
+import { formatRange } from "../utils/hours";
+import { useDocumentTitle, useOpenStatus } from "../utils/hooks";
 
-function Contact() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    service: '',
-    message: ''
-  });
-  
-  const [formSubmitted, setFormSubmitted] = useState(false);
-  
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prevState => ({
-      ...prevState,
-      [name]: value
-    }));
-  };
-  
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    // In a real application, you would send this data to a server
-    console.log('Form submitted:', formData);
-    setFormSubmitted(true);
-    // Reset form
-    setFormData({
-      name: '',
-      email: '',
-      phone: '',
-      service: '',
-      message: ''
-    });
-    
-    // Reset submission status after 5 seconds
-    setTimeout(() => {
-      setFormSubmitted(false);
-    }, 5000);
-  };
+const SERVICE_OPTIONS = [...services.map((s) => s.title), "Something else"];
+const LOCATIONS = ["Mobile — come to me", "I'll visit the shop", "Not sure yet"];
 
+const quickActions = [
+  { icon: "fa-phone", label: "Call us", value: business.phoneDisplay, href: business.phoneHref },
+  { icon: "fa-comment-sms", label: "Text photos", value: business.phoneDisplay, href: business.smsHref },
+  { icon: "fa-envelope", label: "Email", value: business.email, href: `mailto:${business.email}` },
+  {
+    icon: "fa-location-dot",
+    label: "Visit the shop",
+    value: `${business.address.city}, ${business.address.region}`,
+    href: business.directionsUrl,
+    external: true,
+  },
+];
+
+const emptyForm = (service = "") => ({
+  name: "",
+  phone: "",
+  email: "",
+  vehicle: "",
+  service,
+  location: LOCATIONS[0],
+  message: "",
+});
+
+function validate(f) {
+  const errors = {};
+  if (!f.name.trim()) errors.name = "Please tell us your name.";
+  if (f.phone.replace(/\D/g, "").length < 10) errors.phone = "Please enter a 10-digit phone number.";
+  if (f.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim()))
+    errors.email = "That email address doesn't look right.";
+  if (!f.service) errors.service = "Choose the service you're interested in.";
+  if (!f.message.trim()) errors.message = "Tell us a little about the job.";
+  return errors;
+}
+
+function Field({ id, label, error, children, optional }) {
   return (
-    <div className="contact-page">
-      {/* Contact Header */}
-      <div className="contact-header">
-        <div className="container">
-          <h1>Contact Us</h1>
-          <p>We'd love to hear from you. Get in touch with us today!</p>
-        </div>
-      </div>
-      
-      {/* Google Map */}
-      <div className="map-section">
-        <div className="map-container">
-          <iframe 
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3109.1554269774513!2d-76.9514412!3d38.832779!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89b7a97d372a28c5%3A0x8306adf3eb5a9a1d!2s4601%20St%20Barnabas%20Rd%20C%2C%20Temple%20Hills%2C%20MD%2020748!5e0!3m2!1sen!2sus!4v1710969876543!5m2!1sen!2sus" 
-            width="100%" 
-            height="450" 
-            style={{ border: 0 }} 
-            allowFullScreen="" 
-            loading="lazy" 
-            referrerPolicy="no-referrer-when-downgrade"
-            title="Shams Rims Location"
-          ></iframe>
-        </div>
-      </div>
-
-      <div className="contact-content">
-        <div className="container">
-          <div className="contact-grid">
-            {/* Contact Information */}
-            <div className="contact-info">
-              <h2>Contact Information</h2>
-              <p>Visit our shop or reach out to us through any of the following methods:</p>
-              
-              <div className="info-item">
-                <div className="icon">
-                  <i className="fas fa-map-marker-alt"></i>
-                </div>
-                <div className="details">
-                  <h3>Our Location</h3>
-                  <p>4601 C ST BARNABAS RD<br />TEMPLE HILLS, MD 20748</p>
-                </div>
-              </div>
-              
-              <div className="info-item">
-                <div className="icon">
-                  <i className="fas fa-phone-alt"></i>
-                </div>
-                <div className="details">
-                  <h3>Phone Number</h3>
-                  <p><a href="tel:5713070308">(571) 307-0308</a></p>
-                </div>
-              </div>
-              
-              <div className="info-item">
-                <div className="icon">
-                  <i className="fas fa-envelope"></i>
-                </div>
-                <div className="details">
-                  <h3>Email Address</h3>
-                  <p><a href="mailto:shams.rims@gmail.com">shams.rims@gmail.com</a></p>
-                </div>
-              </div>
-              
-              <div className="info-item">
-                <div className="icon">
-                  <i className="fas fa-clock"></i>
-                </div>
-                <div className="details">
-                  <h3>Business Hours</h3>
-                  <p>
-                    Monday - Friday: 9:00 AM - 6:00 PM<br />
-                    Saturday: 10:00 AM - 4:00 PM<br />
-                    Sunday: Closed
-                  </p>
-                </div>
-              </div>
-              
-              <div className="social-links">
-                <h3>Follow Us</h3>
-                <div className="social-icons">
-                  <a href="#" target="_blank" rel="noopener noreferrer" className="social-icon">
-                    <i className="fab fa-facebook-f"></i>
-                  </a>
-                  <a href="#" target="_blank" rel="noopener noreferrer" className="social-icon">
-                    <i className="fab fa-instagram"></i>
-                  </a>
-                  <a href="#" target="_blank" rel="noopener noreferrer" className="social-icon">
-                    <i className="fab fa-twitter"></i>
-                  </a>
-                  <a href="#" target="_blank" rel="noopener noreferrer" className="social-icon">
-                    <i className="fab fa-yelp"></i>
-                  </a>
-                </div>
-              </div>
-            </div>
-            
-            {/* Contact Form */}
-            <div className="contact-form-container">
-              <h2>Send Us a Message</h2>
-              <p>Have questions or want to schedule a service? Fill out the form below and we'll get back to you as soon as possible.</p>
-              
-              {formSubmitted ? (
-                <div className="success-message">
-                  <i className="fas fa-check-circle"></i>
-                  <h3>Thank You!</h3>
-                  <p>Your message has been sent successfully. We'll respond to your inquiry shortly.</p>
-                </div>
-              ) : (
-                <form className="contact-form" onSubmit={handleSubmit}>
-                  <div className="form-group">
-                    <label htmlFor="name">Your Name</label>
-                    <input 
-                      type="text" 
-                      id="name" 
-                      name="name" 
-                      value={formData.name} 
-                      onChange={handleChange} 
-                      required 
-                    />
-                  </div>
-                  
-                  <div className="form-row">
-                    <div className="form-group">
-                      <label htmlFor="email">Email Address</label>
-                      <input 
-                        type="email" 
-                        id="email" 
-                        name="email" 
-                        value={formData.email} 
-                        onChange={handleChange} 
-                        required 
-                      />
-                    </div>
-                    
-                    <div className="form-group">
-                      <label htmlFor="phone">Phone Number</label>
-                      <input 
-                        type="tel" 
-                        id="phone" 
-                        name="phone" 
-                        value={formData.phone} 
-                        onChange={handleChange} 
-                        required 
-                      />
-                    </div>
-                  </div>
-                  
-                  <div className="form-group">
-                    <label htmlFor="service">Service Interested In</label>
-                    <select 
-                      id="service" 
-                      name="service" 
-                      value={formData.service} 
-                      onChange={handleChange} 
-                      required
-                    >
-                      <option value="">Select a service</option>
-                      <option value="Mobile Repair">Mobile Repair</option>
-                      <option value="Oxidized Wheels Refinishing">Oxidized Wheels Refinishing</option>
-                      <option value="Custom Color">Custom Color</option>
-                      <option value="Caliper Painting">Caliper Painting</option>
-                      <option value="Other">Other</option>
-                    </select>
-                  </div>
-                  
-                  <div className="form-group">
-                    <label htmlFor="message">Your Message</label>
-                    <textarea 
-                      id="message" 
-                      name="message" 
-                      rows="6" 
-                      value={formData.message} 
-                      onChange={handleChange} 
-                      required
-                    ></textarea>
-                  </div>
-                  
-                  <button type="submit" className="submit-button">
-                    <i className="fas fa-paper-plane"></i> Send Message
-                  </button>
-                </form>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+    <div className={`field${error ? " has-error" : ""}`}>
+      {children}
+      <label htmlFor={id}>
+        {label}
+        {optional && <span className="field-optional"> (optional)</span>}
+      </label>
+      {error && (
+        <p className="field-error" id={`${id}-error`}>
+          <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {error}
+        </p>
+      )}
     </div>
   );
 }
 
-export default Contact; 
+export default function Contact() {
+  useDocumentTitle("Contact & Free Quotes");
+  const [params] = useSearchParams();
+  const preset = services.find((s) => s.slug === params.get("service"))?.title || "";
+  const status = useOpenStatus();
+
+  const [form, setForm] = useState(() => emptyForm(preset));
+  const [errors, setErrors] = useState({});
+  const [result, setResult] = useState("idle"); // idle | sending | sent | mailto | error
+
+  const update = (e) => {
+    const { name, value } = e.target;
+    setForm((f) => ({ ...f, [name]: value }));
+    if (errors[name]) setErrors((errs) => ({ ...errs, [name]: undefined }));
+  };
+
+  const fieldProps = (name) => ({
+    id: `f-${name}`,
+    name,
+    value: form[name],
+    onChange: update,
+    placeholder: " ",
+    "aria-invalid": errors[name] ? true : undefined,
+    "aria-describedby": errors[name] ? `f-${name}-error` : undefined,
+  });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const errs = validate(form);
+    setErrors(errs);
+    const firstError = Object.keys(errs)[0];
+    if (firstError) {
+      document.getElementById(`f-${firstError}`)?.focus();
+      return;
+    }
+
+    const subject = `Quote request: ${form.service} — ${form.name}`;
+    const lines = [
+      `Name: ${form.name}`,
+      `Phone: ${form.phone}`,
+      `Email: ${form.email || "—"}`,
+      `Vehicle: ${form.vehicle || "—"}`,
+      `Service: ${form.service}`,
+      `Where: ${form.location}`,
+      "",
+      form.message,
+    ];
+
+    if (business.formEndpoint) {
+      setResult("sending");
+      try {
+        const res = await fetch(business.formEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ ...form, _subject: subject }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setResult("sent");
+        setForm(emptyForm());
+      } catch {
+        setResult("error");
+      }
+      return;
+    }
+
+    window.location.href = `mailto:${business.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
+    setResult("mailto");
+  };
+
+  return (
+    <>
+      <PageHero
+        crumb="Contact"
+        title="Let's talk"
+        accent="wheels."
+        text="Free quotes, honest advice and fast replies. The quickest way? Text us a few photos."
+        image={images.powderCoat}
+        bgWord="CONTACT"
+      />
+
+      <section className="section contact-section">
+        <div className="container">
+          <div className="quick-grid">
+            {quickActions.map((a, i) => (
+              <Reveal key={a.label} delay={i * 90}>
+                <a
+                  href={a.href}
+                  className="quick-card"
+                  {...(a.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                >
+                  <span className="quick-icon">
+                    <i className={`fa-solid ${a.icon}`} aria-hidden="true"></i>
+                  </span>
+                  <span className="quick-label">{a.label}</span>
+                  <span className="quick-value">{a.value}</span>
+                  <i className="fa-solid fa-arrow-right quick-arrow" aria-hidden="true"></i>
+                </a>
+              </Reveal>
+            ))}
+          </div>
+
+          <div className="contact-grid">
+            <Reveal variant="left" className="form-card">
+              <span className="eyebrow">Free quote</span>
+              <h2 className="form-title">
+                Tell us about <em>your wheels.</em>
+              </h2>
+
+              {result === "sent" ? (
+                <div className="form-result is-success" role="status">
+                  <i className="fa-solid fa-circle-check" aria-hidden="true"></i>
+                  <h3>Message sent!</h3>
+                  <p>Thanks — we'll get back to you shortly. Need us sooner? Call {business.phoneDisplay}.</p>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => setResult("idle")}>
+                    Send another
+                  </button>
+                </div>
+              ) : (
+                <form className="contact-form" onSubmit={handleSubmit} noValidate>
+                  <div className="form-row">
+                    <Field id="f-name" label="Your name" error={errors.name}>
+                      <input type="text" autoComplete="name" {...fieldProps("name")} />
+                    </Field>
+                    <Field id="f-phone" label="Phone number" error={errors.phone}>
+                      <input type="tel" autoComplete="tel" {...fieldProps("phone")} />
+                    </Field>
+                  </div>
+                  <div className="form-row">
+                    <Field id="f-email" label="Email" optional error={errors.email}>
+                      <input type="email" autoComplete="email" {...fieldProps("email")} />
+                    </Field>
+                    <Field id="f-vehicle" label="Vehicle (year, make, model)" optional>
+                      <input type="text" {...fieldProps("vehicle")} />
+                    </Field>
+                  </div>
+                  <Field id="f-service" label="Service" error={errors.service}>
+                    <select {...fieldProps("service")} className={form.service ? "has-value" : ""}>
+                      <option value="" disabled>
+                        Choose a service
+                      </option>
+                      {SERVICE_OPTIONS.map((o) => (
+                        <option key={o} value={o}>
+                          {o}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+
+                  <fieldset className="pill-group">
+                    <legend>Where should we do the work?</legend>
+                    <div className="pills">
+                      {LOCATIONS.map((loc) => (
+                        <label key={loc} className={`pill${form.location === loc ? " is-checked" : ""}`}>
+                          <input
+                            type="radio"
+                            name="location"
+                            value={loc}
+                            checked={form.location === loc}
+                            onChange={update}
+                          />
+                          {loc}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  <Field id="f-message" label="What needs doing?" error={errors.message}>
+                    <textarea rows="5" {...fieldProps("message")} />
+                  </Field>
+
+                  {result === "mailto" && (
+                    <div className="form-result is-info" role="status">
+                      <p>
+                        <i className="fa-solid fa-envelope-open-text" aria-hidden="true"></i> Your email app
+                        should open with the message ready — just press send. Nothing opened? Email{" "}
+                        <a href={`mailto:${business.email}`}>{business.email}</a> or call{" "}
+                        <a href={business.phoneHref}>{business.phoneDisplay}</a>.
+                      </p>
+                    </div>
+                  )}
+                  {result === "error" && (
+                    <div className="form-result is-error" role="alert">
+                      <p>
+                        <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Something went
+                        wrong sending your message. Please call <a href={business.phoneHref}>{business.phoneDisplay}</a>{" "}
+                        or try again.
+                      </p>
+                    </div>
+                  )}
+
+                  <button type="submit" className="btn btn-primary btn-block" disabled={result === "sending"}>
+                    {result === "sending" ? "Sending…" : "Send my request"}
+                    <i className="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                  </button>
+                  <p className="form-note">Tip: you can attach photos in the email, or text them to us.</p>
+                </form>
+              )}
+            </Reveal>
+
+            <Reveal variant="right" className="info-card">
+              <p className={`status-pill${status.open ? " is-open" : ""}`}>
+                <span className="status-dot" aria-hidden="true" />
+                {status.text}
+              </p>
+              <h3>Shop hours</h3>
+              <ul className="hours-list">
+                {business.hours.map((h) => (
+                  <li key={h.label} className={h.days.includes(status.day) ? "is-today" : undefined}>
+                    <span>{h.label}</span>
+                    <span>{formatRange(h)}</span>
+                  </li>
+                ))}
+              </ul>
+              <h3>Find us</h3>
+              <p className="info-address">
+                {business.address.street}
+                <br />
+                {business.address.city}, {business.address.region} {business.address.zip}
+              </p>
+              <a href={business.directionsUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm">
+                <i className="fa-solid fa-diamond-turn-right" aria-hidden="true"></i> Get directions
+              </a>
+              <SocialLinks className="info-socials" />
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      <section className="map-section" aria-label="Map">
+        <iframe
+          src={business.mapEmbedUrl}
+          title={`Map showing ${business.name} at ${business.fullAddress}`}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          allowFullScreen
+        ></iframe>
+      </section>
+    </>
+  );
+}
